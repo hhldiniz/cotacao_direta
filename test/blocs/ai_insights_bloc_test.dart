@@ -128,6 +128,31 @@ void main() {
       expect(diagnostics.evaluated, isTrue);
     });
 
+    test('a projeção é a do modelo baixado, não uma estimativa à parte',
+        () async {
+      await bloc.analyze();
+
+      final analysis = bloc.currentState.analysis!;
+      // O mesmo modelo, carregado direto dos arquivos e rodado sobre a mesma
+      // série, tem de dar a mesma projeção e a mesma faixa em cada passo.
+      final prediction =
+          loadTinyChronosBolt().predict(analysis.series.prices.toList());
+      final points = analysis.forecast.points;
+      expect(points.length, bloc.horizonInDays);
+      for (final point in points) {
+        // Os pesos aleatórios do modelo de teste cruzam os quantis; o
+        // previsor os ordena antes de montar a faixa.
+        final values = [
+          prediction.quantile(0.1, point.step - 1),
+          prediction.median(point.step - 1),
+          prediction.quantile(0.9, point.step - 1),
+        ]..sort();
+        expect(point.lowerBound, closeTo(values[0], 1e-9));
+        expect(point.price, closeTo(values[1], 1e-9));
+        expect(point.upperBound, closeTo(values[2], 1e-9));
+      }
+    });
+
     test('sem o modelo baixado, pede o download', () async {
       await modelManager.delete();
 

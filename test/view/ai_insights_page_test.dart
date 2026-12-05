@@ -54,10 +54,11 @@ void main() {
           of: find.text(localizations.aiInsightsAnalyzeBtnLabel!),
           matching: find.byWidgetPredicate((widget) => widget is FilledButton)));
 
-  Future<void> pumpPage(WidgetTester tester) async {
+  Future<void> pumpPage(WidgetTester tester,
+      {Size size = const Size(1000, 3000)}) async {
     // Tela alta: a página é uma lista rolável e os widgets fora da área
     // visível não entram na árvore, o que esconderia o resultado do find.
-    tester.view.physicalSize = const Size(1000, 3000);
+    tester.view.physicalSize = size;
     tester.view.devicePixelRatio = 1.0;
     addTearDown(tester.view.reset);
 
@@ -129,6 +130,66 @@ void main() {
       await tester.tap(find.text(localizations.aiInsightsAnalyzeBtnLabel!));
       await tester.pumpAndSettle();
       expect(find.byType(ForecastChart), findsOneWidget);
+    });
+
+    group('rolando a tela', () {
+      // Tela de celular: o cartão do modelo sai da árvore quando a lista rola
+      // até o resultado e é recriado quando ela volta ao topo.
+      const phone = Size(400, 700);
+
+      Future<void> scroll(WidgetTester tester, double dy) async {
+        for (var i = 0; i < 12; i++) {
+          await tester.drag(find.byType(ListView), Offset(0, dy));
+          await tester.pumpAndSettle();
+        }
+      }
+
+      Future<void> downloadAndAnalyze(WidgetTester tester) async {
+        await tester
+            .tap(find.textContaining(localizations.aiModelDownloadBtnLabel!));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(
+            find.text(localizations.aiInsightsAnalyzeBtnLabel!));
+        await tester.pumpAndSettle();
+        await tester.tap(find.text(localizations.aiInsightsAnalyzeBtnLabel!));
+        await tester.pumpAndSettle();
+      }
+
+      testWidgets('o modelo baixado continua instalado ao voltar ao topo',
+          (WidgetTester tester) async {
+        useModelNotInstalled();
+        await pumpPage(tester, size: phone);
+        await downloadAndAnalyze(tester);
+
+        await scroll(tester, -500);
+        // O cartão saiu mesmo da árvore: é a recriação dele que está em teste.
+        expect(find.text(localizations.aiModelInstalledLabel!), findsNothing);
+        await scroll(tester, 500);
+
+        expect(find.text(localizations.aiModelInstalledLabel!), findsOneWidget);
+        expect(find.textContaining(localizations.aiModelDownloadBtnLabel!),
+            findsNothing);
+        expect(modelManager.state.status, ForecastModelStatus.installed);
+      });
+
+      testWidgets('o resultado continua na tela depois de rolar para longe',
+          (WidgetTester tester) async {
+        useModelNotInstalled();
+        await pumpPage(tester, size: phone);
+        await downloadAndAnalyze(tester);
+
+        // Rola até o fim e volta ao topo: o início do resultado sai da árvore
+        // e é recriado no caminho.
+        await scroll(tester, -500);
+        await scroll(tester, 500);
+        await tester.ensureVisible(
+            find.text(localizations.aiInsightsSummarySectionLabel!));
+        await tester.pumpAndSettle();
+
+        expect(find.text(localizations.aiInsightsEmptyLabel!), findsNothing);
+        expect(find.text(localizations.aiInsightsSummarySectionLabel!),
+            findsOneWidget);
+      });
     });
 
     testWidgets('remover o modelo volta a oferecer o download',
