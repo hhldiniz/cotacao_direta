@@ -152,6 +152,47 @@ void main() {
       expect(manager.state.status, ForecastModelStatus.notInstalled);
     });
 
+    test('o previsor roda exatamente os arquivos baixados', () async {
+      final received = <(Map<String, dynamic>, Uint8List)>[];
+      final spied = ForecastModelManager(
+        model: huggingFace.spec,
+        storage: storage,
+        clientFactory: huggingFace.client,
+        runnerFactory: (config, weights) {
+          received.add((config, Uint8List.fromList(weights)));
+          return inlineRunnerFactory(config, weights);
+        },
+      );
+      addTearDown(spied.dispose);
+      await spied.download();
+
+      await spied.forecaster();
+      await spied.forecaster();
+
+      // Carregado uma única vez, com os bytes que o download gravou.
+      expect(received.length, 1);
+      final spec = huggingFace.spec;
+      expect(received.single.$2,
+          storage.files['${spec.storageFolder}/model.safetensors']);
+      expect(received.single.$2, tinyChronosWeightBytes());
+      expect(received.single.$1['d_model'], loadTinyChronosBolt().config.dModel);
+    });
+
+    test('arquivo com tamanho diferente do fixado não é carregado', () async {
+      await manager.download();
+      final spec = huggingFace.spec;
+      final key = '${spec.storageFolder}/model.safetensors';
+      // Bytes a mais no fim: o safetensors ainda seria lido, mas não é o
+      // arquivo fixado.
+      storage.files[key] =
+          Uint8List.fromList([...storage.files[key]!, 0, 0, 0, 0]);
+
+      await expectLater(manager.forecaster(), throwsFormatException);
+
+      expect(storage.files, isEmpty);
+      expect(manager.state.status, ForecastModelStatus.notInstalled);
+    });
+
     test('remover apaga os arquivos e volta ao estado inicial', () async {
       await manager.download();
       await manager.forecaster();

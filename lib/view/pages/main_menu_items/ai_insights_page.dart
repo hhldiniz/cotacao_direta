@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:cotacao_direta/ai/model/forecast_model_manager.dart';
 import 'package:cotacao_direta/blocs/ai_insights_bloc.dart';
 import 'package:cotacao_direta/enums/cryptocurrency_enum.dart';
@@ -105,16 +107,11 @@ class _AiInsightsPageState extends State<AiInsightsPage> {
                 SizedBox(height: 16 * scale),
                 _analyzeButton(bloc, localizations),
                 SizedBox(height: 8 * scale),
-                StreamBuilder<AiInsightsState>(
+                LiveStateBuilder<AiInsightsState>(
                   stream: bloc.stateStream,
-                  initialData: bloc.currentState,
-                  builder: (context, stateSnapshot) => _result(
-                    context,
-                    bloc,
-                    localizations,
-                    stateSnapshot.data ?? const AiInsightsState.idle(),
-                    scale,
-                  ),
+                  current: () => bloc.currentState,
+                  builder: (context, state) =>
+                      _result(context, bloc, localizations, state, scale),
                 ),
                 SizedBox(height: 24 * scale),
                 Text(
@@ -297,11 +294,10 @@ class _AiInsightsPageState extends State<AiInsightsPage> {
   Widget _modelCard(BuildContext context, AiInsightsBloc bloc,
       MyAppLocalizations localizations, double scale) {
     final colorScheme = Theme.of(context).colorScheme;
-    return StreamBuilder<ForecastModelState>(
+    return LiveStateBuilder<ForecastModelState>(
       stream: bloc.modelStateStream,
-      initialData: bloc.modelState,
-      builder: (context, snapshot) {
-        final state = snapshot.data ?? bloc.modelState;
+      current: () => bloc.modelState,
+      builder: (context, state) {
         final status = state.status;
         final installed = status == ForecastModelStatus.installed;
         final size = _megabytes(bloc.modelDownloadSize);
@@ -430,15 +426,15 @@ class _AiInsightsPageState extends State<AiInsightsPage> {
   static String _megabytes(int bytes) => "${(bytes / 1e6).round()} MB";
 
   Widget _analyzeButton(AiInsightsBloc bloc, MyAppLocalizations localizations) {
-    return StreamBuilder<ForecastModelState>(
+    return LiveStateBuilder<ForecastModelState>(
       stream: bloc.modelStateStream,
-      initialData: bloc.modelState,
-      builder: (context, modelSnapshot) => StreamBuilder<AiInsightsState>(
+      current: () => bloc.modelState,
+      builder: (context, modelState) => LiveStateBuilder<AiInsightsState>(
         stream: bloc.stateStream,
-        initialData: bloc.currentState,
-        builder: (context, snapshot) {
-          final loading = snapshot.data?.loading == true;
-          final modelReady = bloc.modelState.isInstalled;
+        current: () => bloc.currentState,
+        builder: (context, state) {
+          final loading = state.loading;
+          final modelReady = modelState.isInstalled;
           return FilledButton.icon(
             onPressed: loading || !modelReady
                 ? null
@@ -777,6 +773,70 @@ class _AiInsightsPageState extends State<AiInsightsPage> {
       _metric(context, localizations.aiInsightsModelBacktestsLabel!,
           "${diagnostics.backtestWindows}", scale),
     ]);
+  }
+}
+
+/// Rebuilds [builder] whenever [stream] emits, always with the value
+/// [current] returns at that moment.
+///
+/// A StreamBuilder with `initialData` is not enough on this screen: the page
+/// is a ListView, which keeps the child widgets of the page's last build and
+/// re-inflates them when they scroll back into view. A StreamBuilder created
+/// then starts from the `initialData` captured back at that build — before
+/// the model was downloaded, say — and the card would offer the download
+/// again for a model that is already on the device. Reading the bloc's
+/// current state on every build, rather than a value frozen in the widget,
+/// keeps whatever scrolls back in step with the bloc.
+class LiveStateBuilder<T> extends StatefulWidget {
+  final Stream<T> stream;
+  final T Function() current;
+  final Widget Function(BuildContext context, T value) builder;
+
+  const LiveStateBuilder({
+    Key? key,
+    required this.stream,
+    required this.current,
+    required this.builder,
+  }) : super(key: key);
+
+  @override
+  State<LiveStateBuilder<T>> createState() => _LiveStateBuilderState<T>();
+}
+
+class _LiveStateBuilderState<T> extends State<LiveStateBuilder<T>> {
+  StreamSubscription<T>? _subscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _subscribe();
+  }
+
+  @override
+  void didUpdateWidget(LiveStateBuilder<T> oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.stream != widget.stream) {
+      _subscription?.cancel();
+      _subscribe();
+    }
+  }
+
+  void _subscribe() {
+    // The event itself is not kept: by the time a broadcast event arrives the
+    // bloc may already be past it, and the build reads the current value.
+    _subscription = widget.stream.listen((_) {
+      if (mounted) setState(() {});
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) =>
+      widget.builder(context, widget.current());
+
+  @override
+  void dispose() {
+    _subscription?.cancel();
+    super.dispose();
   }
 }
 

@@ -216,20 +216,36 @@ class ForecastModelManager {
       final weights = await _storage.read(_key(model.weights));
       if (config == null || weights == null)
         throw const ForecastModelNotInstalledException();
+      // The hashes were checked on download; the sizes are checked on every
+      // load, which is cheap and catches a file cut short or replaced on the
+      // device since then. The model that runs is the one that was pinned.
+      for (final (file, bytes) in [
+        (model.config, config),
+        (model.weights, weights),
+      ]) {
+        if (bytes.length != file.size)
+          throw FormatException(
+              "${file.path}: expected ${file.size} bytes, found ${bytes.length}");
+      }
       final configJson = jsonDecode(utf8.decode(config));
       if (configJson is! Map<String, dynamic>)
         throw const FormatException("config.json is not an object");
       return await _runnerFactory(configJson, weights);
     } on ForecastModelNotInstalledException {
       _runner = null;
-      _emit(const ForecastModelState(ForecastModelStatus.notInstalled));
+      // A download in progress keeps its own state: it is about to put the
+      // files there.
+      if (_downloading == null)
+        _emit(const ForecastModelState(ForecastModelStatus.notInstalled));
       rethrow;
     } on FormatException {
       // Files that are there but do not parse are damaged: removing them lets
       // the user download them again instead of being stuck.
       _runner = null;
-      await _storage.deleteFolder(model.storageFolder);
-      _emit(const ForecastModelState(ForecastModelStatus.notInstalled));
+      if (_downloading == null) {
+        await _storage.deleteFolder(model.storageFolder);
+        _emit(const ForecastModelState(ForecastModelStatus.notInstalled));
+      }
       rethrow;
     } catch (_) {
       // Anything else (the worker could not start, say) leaves the files
