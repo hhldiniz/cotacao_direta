@@ -2,10 +2,10 @@ import 'package:cotacao_direta/ai/financial_ai_service.dart';
 import 'package:cotacao_direta/ai/model/forecast_model_manager.dart';
 import 'package:cotacao_direta/blocs/ai_insights_bloc.dart';
 import 'package:cotacao_direta/model/asset_series.dart';
-import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/chronos_test_helper.dart';
+import '../helpers/dispose_matchers.dart';
 import '../helpers/fakes.dart';
 import '../helpers/series_test_helper.dart';
 
@@ -329,7 +329,7 @@ void main() {
 
       descartavel.dispose();
 
-      expect(() => controller.text = "1", throwsA(isA<FlutterError>()));
+      expect(() => controller.text = "1", throwsUseAfterDispose);
     });
   });
 }
