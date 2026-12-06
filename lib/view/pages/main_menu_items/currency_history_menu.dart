@@ -7,6 +7,7 @@ import 'package:cotacao_direta/providers/selected_currency_details_bloc_provider
 import 'package:cotacao_direta/util/cryptocurrency_info.dart';
 import 'package:cotacao_direta/util/currency_colors.dart';
 import 'package:cotacao_direta/util/currency_flag.dart';
+import 'package:cotacao_direta/util/currency_name.dart';
 import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/util/responsive.dart';
 import 'package:cotacao_direta/util/string_utils.dart';
@@ -44,11 +45,82 @@ class _CryptocurrencyEntry extends _HistoryEntry {
 String _codeOf(Object enumValue) =>
     EnumValueAsString().getEnumValue(enumValue.toString());
 
-class CurrencyHistory extends StatelessWidget {
+class CurrencyHistory extends StatefulWidget {
+  @override
+  State<CurrencyHistory> createState() => _CurrencyHistoryState();
+}
+
+class _CurrencyHistoryState extends State<CurrencyHistory> {
+  final _searchController = TextEditingController();
+  final _listController = ScrollController();
+  var _query = "";
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    _listController.dispose();
+    super.dispose();
+  }
+
+  void _onQueryChanged(String value) {
+    setState(() => _query = value);
+    // Os resultados da busca começam do topo, mesmo que a lista estivesse
+    // rolada até as criptomoedas.
+    if (_listController.hasClients) _listController.jumpTo(0);
+  }
+
+  /// As linhas da lista para a busca atual. Uma seção só aparece quando
+  /// sobrou algum ativo dela: um título sem nada embaixo só ocuparia espaço.
+  ///
+  /// O nome comparado é o da moeda no idioma em que o app está rodando ("Dólar
+  /// Americano" em português, "US Dollar" em inglês), e não o do país que a
+  /// linha mostra: esse vem da rede e nem sempre já chegou quando o usuário
+  /// começa a digitar.
+  List<_HistoryEntry> _entries(
+    List<Currencies> currencies,
+    Locale locale,
+    MyAppLocalizations localizations,
+  ) {
+    final matchingCurrencies = currencies
+        .where((currency) => matchesSearchQuery(
+            _query, [_codeOf(currency), currencyName(currency, locale)]))
+        .toList();
+    final matchingCryptocurrencies = Cryptocurrencies.values
+        .where((cryptocurrency) => matchesSearchQuery(_query,
+            [_codeOf(cryptocurrency), cryptocurrencyName(cryptocurrency)]))
+        .toList();
+
+    return [
+      if (matchingCurrencies.isNotEmpty) ...[
+        _SectionEntry(localizations.currencyHistoryCurrenciesSectionLabel!),
+        ...matchingCurrencies.map((currency) => _CurrencyEntry(currency)),
+      ],
+      if (matchingCryptocurrencies.isNotEmpty) ...[
+        _SectionEntry(
+          localizations.currencyHistoryCryptocurrenciesSectionLabel!,
+        ),
+        ...matchingCryptocurrencies.map(
+          (cryptocurrency) => _CryptocurrencyEntry(cryptocurrency),
+        ),
+      ],
+    ];
+  }
+
+  /// Chave de cada linha. Com a busca, uma mesma posição da lista passa a
+  /// mostrar outro ativo; sem a chave, o Flutter reaproveitaria o estado da
+  /// linha anterior — o StreamBuilder ficaria com o nome do país da moeda
+  /// que estava ali antes, e a animação de entrada não rodaria de novo.
+  Key _keyOf(_HistoryEntry entry) => switch (entry) {
+        _SectionEntry() => ValueKey("section:${entry.label}"),
+        _CurrencyEntry() => ValueKey(entry.currency),
+        _CryptocurrencyEntry() => ValueKey(entry.cryptocurrency),
+      };
+
   @override
   Widget build(BuildContext context) {
     final bloc = CurrencyHistoryMenuBlocProvider.of(context);
     final localizations = MyAppLocalizations.of(context)!;
+    final locale = Localizations.localeOf(context);
     final _scale = Responsive.scaleFactor(context);
 
     return FutureBuilder<String>(
@@ -68,56 +140,119 @@ class CurrencyHistory extends StatelessWidget {
 
         bloc.initStreamControllers(_currencies.map(_codeOf).toList());
 
-        final _entries = <_HistoryEntry>[
-          _SectionEntry(localizations.currencyHistoryCurrenciesSectionLabel!),
-          ..._currencies.map((currency) => _CurrencyEntry(currency)),
-          _SectionEntry(
-            localizations.currencyHistoryCryptocurrenciesSectionLabel!,
-          ),
-          ...Cryptocurrencies.values.map(
-            (cryptocurrency) => _CryptocurrencyEntry(cryptocurrency),
-          ),
-        ];
+        final _entries = this._entries(_currencies, locale, localizations);
 
         return Center(
           child: ConstrainedBox(
             constraints: BoxConstraints(
               maxWidth: Responsive.contentMaxWidth(context),
             ),
-            child: ListView.builder(
-              padding: EdgeInsets.fromLTRB(
-                16 * _scale,
-                0,
-                16 * _scale,
-                24 * _scale,
-              ),
-              itemBuilder: (BuildContext context, index) {
-                final entry = _entries[index];
-                return AnimatedListEntry(
-                  index: index,
-                  child: switch (entry) {
-                    _SectionEntry() => BentoSectionTitle(entry.label),
-                    _CurrencyEntry() => Padding(
-                      padding: EdgeInsets.only(bottom: 10 * _scale),
-                      child: _currencyTile(context, bloc, entry.currency, _scale),
-                    ),
-                    _CryptocurrencyEntry() => Padding(
-                      padding: EdgeInsets.only(bottom: 10 * _scale),
-                      child: _cryptocurrencyTile(
-                        context,
-                        bloc,
-                        entry.cryptocurrency,
-                        _scale,
-                      ),
-                    ),
-                  },
-                );
-              },
-              itemCount: _entries.length,
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                // Fora da ListView, para a busca continuar à mão enquanto a
+                // lista rola por baixo.
+                Padding(
+                  padding: EdgeInsets.fromLTRB(
+                    16 * _scale,
+                    12 * _scale,
+                    16 * _scale,
+                    4 * _scale,
+                  ),
+                  child: _searchField(localizations, _scale),
+                ),
+                Expanded(
+                  child: _entries.isEmpty
+                      ? _notFound(context, localizations, _scale)
+                      : _list(context, bloc, _entries, _scale),
+                ),
+              ],
             ),
           ),
         );
       },
+    );
+  }
+
+  Widget _searchField(MyAppLocalizations localizations, double scale) {
+    return TextField(
+      controller: _searchController,
+      textInputAction: TextInputAction.search,
+      decoration: InputDecoration(
+        hintText: localizations.conversionCurrencySearchHint,
+        prefixIcon: const Icon(Icons.search),
+        suffixIcon: _query.isEmpty
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.close),
+                tooltip: MaterialLocalizations.of(context).deleteButtonTooltip,
+                onPressed: () {
+                  _searchController.clear();
+                  _onQueryChanged("");
+                },
+              ),
+        border: OutlineInputBorder(
+          borderRadius: BorderRadius.circular(28 * scale),
+        ),
+        isDense: true,
+      ),
+      onChanged: _onQueryChanged,
+    );
+  }
+
+  Widget _notFound(
+    BuildContext context,
+    MyAppLocalizations localizations,
+    double scale,
+  ) {
+    return Center(
+      child: Padding(
+        padding: EdgeInsets.all(24 * scale),
+        child: Text(
+          localizations.conversionCurrencyNotFoundLabel!,
+          textAlign: TextAlign.center,
+          style: Theme.of(context).textTheme.bodyMedium,
+        ),
+      ),
+    );
+  }
+
+  Widget _list(
+    BuildContext context,
+    CurrencyHistoryMenuBloc bloc,
+    List<_HistoryEntry> entries,
+    double scale,
+  ) {
+    return ListView.builder(
+      controller: _listController,
+      // Rolar a lista é sinal de que o usuário já achou o que buscava: o
+      // teclado sai da frente dos resultados.
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: EdgeInsets.fromLTRB(16 * scale, 0, 16 * scale, 24 * scale),
+      itemBuilder: (BuildContext context, index) {
+        final entry = entries[index];
+        return AnimatedListEntry(
+          key: _keyOf(entry),
+          index: index,
+          child: switch (entry) {
+            _SectionEntry() => BentoSectionTitle(entry.label),
+            _CurrencyEntry() => Padding(
+                padding: EdgeInsets.only(bottom: 10 * scale),
+                child: _currencyTile(context, bloc, entry.currency, scale),
+              ),
+            _CryptocurrencyEntry() => Padding(
+                padding: EdgeInsets.only(bottom: 10 * scale),
+                child: _cryptocurrencyTile(
+                  context,
+                  bloc,
+                  entry.cryptocurrency,
+                  scale,
+                ),
+              ),
+          },
+        );
+      },
+      itemCount: entries.length,
     );
   }
 

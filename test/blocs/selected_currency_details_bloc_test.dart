@@ -1,9 +1,9 @@
 import 'package:cotacao_direta/blocs/selected_currency_details_bloc.dart';
 import 'package:cotacao_direta/model/currency.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 
+import '../helpers/dispose_matchers.dart';
 import '../helpers/fakes.dart';
 
 DateTime _daysAgo(int days) {
@@ -173,9 +173,9 @@ void main() {
       bloc.dispose();
 
       expect(() => initialDateController.text = "01/01/2024",
-          throwsA(isA<FlutterError>()));
+          throwsUseAfterDispose);
       expect(() => endDateController.text = "01/01/2024",
-          throwsA(isA<FlutterError>()));
+          throwsUseAfterDispose);
     });
 
     test('um listener registrado não sobrevive ao dispose', () {
@@ -187,7 +187,7 @@ void main() {
       bloc.dispose();
 
       expect(() => bloc.initialDateController.addListener(() {}),
-          throwsA(isA<FlutterError>()));
+          throwsUseAfterDispose);
     });
   });
 }
