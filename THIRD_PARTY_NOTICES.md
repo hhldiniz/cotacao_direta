@@ -53,6 +53,7 @@ flag-icons therefore has to come from us — see
 | [flutter_svg](https://github.com/dnfield/flutter_svg) | Copyright (c) 2018 Dan Field | BSD-2-Clause |
 | [http](https://pub.dev/packages/http) | Copyright 2014, the Dart project authors | BSD-3-Clause |
 | [intl](https://pub.dev/packages/intl) | Copyright 2013, the Dart project authors | BSD-3-Clause |
+| [material_ui](https://pub.dev/packages/material_ui) | Copyright 2013 The Flutter Authors | BSD-3-Clause |
 | [package_info_plus](https://github.com/fluttercommunity/plus_plugins) | Copyright 2017 The Chromium Authors | BSD-3-Clause |
 | [path](https://pub.dev/packages/path) | Copyright 2014, the Dart project authors | BSD-3-Clause |
 | [petitparser / xml](https://github.com/renggli/dart-xml) | Copyright (c) 2006-2025 Lukas Renggli | MIT |

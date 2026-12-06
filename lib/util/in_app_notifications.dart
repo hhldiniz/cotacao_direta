@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// O ScaffoldMessenger da raiz do app, para avisos que nascem fora de uma tela.
 ///

@@ -4,7 +4,7 @@ import 'package:cotacao_direta/providers/exchange_value_bloc_provider.dart';
 import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/util/responsive.dart';
 import 'package:cotacao_direta/view/widgets/currency_refresh_scope.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 class ExchangeRateValue extends StatefulWidget {

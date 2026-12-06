@@ -5,7 +5,7 @@ import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/util/responsive.dart';
 import 'package:cotacao_direta/util/string_utils.dart';
 import 'package:flag/flag.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Abre a folha de escolha de moeda e devolve a moeda escolhida, ou nulo se o
 /// usuário fechar sem escolher.

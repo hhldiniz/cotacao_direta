@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ajusta a cor-base de um círculo de cotação conforme o brilho do tema: no
 /// modo escuro reduzimos um pouco a luminosidade para a cor não "gritar"

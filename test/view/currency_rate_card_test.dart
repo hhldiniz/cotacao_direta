@@ -1,5 +1,5 @@
 import 'package:cotacao_direta/view/widgets/currency_rate_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// A bolha de cotação da tela inicial. O toque nela é o atalho para a

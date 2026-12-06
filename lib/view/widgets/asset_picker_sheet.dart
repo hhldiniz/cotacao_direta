@@ -10,7 +10,7 @@ import 'package:cotacao_direta/util/responsive.dart';
 import 'package:cotacao_direta/util/string_utils.dart';
 import 'package:cotacao_direta/view/widgets/bento_card.dart';
 import 'package:flag/flag.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Um ativo que o usuário pode escolher: uma moeda fiduciária ou uma
 /// criptomoeda.

@@ -157,6 +157,12 @@ class ThirdPartyCredits {
       url: "https://pub.dev/packages/intl",
     ),
     ThirdPartyCredit(
+      name: "material_ui",
+      copyright: "Copyright 2013 The Flutter Authors",
+      license: "BSD-3-Clause",
+      url: "https://pub.dev/packages/material_ui",
+    ),
+    ThirdPartyCredit(
       name: "package_info_plus",
       copyright: "Copyright 2017 The Chromium Authors",
       license: "BSD-3-Clause",

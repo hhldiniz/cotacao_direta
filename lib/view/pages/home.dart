@@ -26,7 +26,7 @@ import 'package:cotacao_direta/view/widgets/home_currencies_picker_sheet.dart';
 import 'package:cotacao_direta/view/widgets/reorderable_bento_grid.dart';
 // listEquals: o material.dart não reexporta tudo do foundation.
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sprintf/sprintf.dart';
 
 import 'main_menu_items/currency_history_menu.dart';

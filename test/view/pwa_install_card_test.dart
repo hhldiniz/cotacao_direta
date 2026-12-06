@@ -1,16 +1,13 @@
 import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/util/pwa_install_service.dart';
 import 'package:cotacao_direta/view/widgets/pwa_install_card.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 Widget _cardApp() => MaterialApp(
     locale: const Locale("pt"),
     localizationsDelegates: [
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
       MyAppLocalizationsDelegate()
     ],
     supportedLocales: const [Locale("pt"), Locale("en")],

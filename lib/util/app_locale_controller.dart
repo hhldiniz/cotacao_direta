@@ -1,6 +1,6 @@
 import 'package:cotacao_direta/repository/configuration_repository.dart';
 import 'package:cotacao_direta/util/localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// O idioma da interface escolhido nas configurações.
 ///

@@ -1,5 +1,5 @@
 import 'package:cotacao_direta/enums/cryptocurrency_enum.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Nome de cada criptomoeda, para o subtítulo da linha na listagem de
 /// histórico.

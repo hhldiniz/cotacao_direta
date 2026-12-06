@@ -5,7 +5,7 @@ import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/util/responsive.dart';
 import 'package:cotacao_direta/view/widgets/bento_card.dart';
 import 'package:cotacao_direta/view/widgets/charts.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sprintf/sprintf.dart';
 
 class SelectedCurrencyDetails extends StatefulWidget {

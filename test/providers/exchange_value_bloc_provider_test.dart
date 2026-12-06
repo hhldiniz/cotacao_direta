@@ -3,8 +3,7 @@ import 'package:cotacao_direta/enums/currency_enum.dart';
 import 'package:cotacao_direta/providers/exchange_value_bloc_provider.dart';
 import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/view/widgets/exchange_rate_value.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Bloc com a cotação já resolvida, para não tocar em banco nem em rede.
@@ -16,9 +15,7 @@ class _FakeExchangeValueBloc extends ExchangeValueBloc {
 Widget _app(Widget home) => MaterialApp(
       locale: const Locale("pt"),
       localizationsDelegates: [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
         MyAppLocalizationsDelegate()
       ],
       supportedLocales: const [Locale("pt"), Locale("en")],

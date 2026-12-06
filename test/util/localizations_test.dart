@@ -1,6 +1,5 @@
 import 'package:cotacao_direta/util/localizations.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 /// Todos os textos expostos pela classe, para conferir os dois idiomas de uma
@@ -375,9 +374,7 @@ void main() {
 
       await tester.pumpWidget(MaterialApp(
         localizationsDelegates: [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
           MyAppLocalizationsDelegate()
         ],
         supportedLocales: AppLocales.supported,
@@ -403,9 +400,7 @@ void main() {
       await tester.pumpWidget(MaterialApp(
         locale: const Locale("pt"),
         localizationsDelegates: [
-          GlobalMaterialLocalizations.delegate,
-          GlobalWidgetsLocalizations.delegate,
-          GlobalCupertinoLocalizations.delegate,
+          ...GlobalMaterialLocalizations.delegates,
           MyAppLocalizationsDelegate()
         ],
         supportedLocales: const [Locale("pt"), Locale("en")],

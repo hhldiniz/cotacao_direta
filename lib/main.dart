@@ -10,8 +10,7 @@ import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/util/notification_service.dart';
 import 'package:cotacao_direta/util/third_party_licenses.dart';
 import 'package:cotacao_direta/util/ubuntu_touch_url_launcher.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 // import 'package:flutter_stetho/flutter_stetho.dart';
 
 import 'view/pages/home.dart';
@@ -67,9 +66,7 @@ class MyApp extends StatelessWidget {
   Widget _buildApp(BuildContext context, Locale? locale) {
     return MaterialApp(
       localizationsDelegates: [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
         MyAppLocalizationsDelegate()
       ],
       theme: ThemeData(

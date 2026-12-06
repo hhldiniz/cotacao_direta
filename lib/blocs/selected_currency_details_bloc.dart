@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:cotacao_direta/blocs/base_bloc.dart';
 import 'package:cotacao_direta/model/currency.dart';
 import 'package:cotacao_direta/repository/currency_repository.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 class SelectedCurrencyDetailsBloc extends BaseBloc {

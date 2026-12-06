@@ -1,7 +1,7 @@
 import 'package:cotacao_direta/enums/cryptocurrency_enum.dart';
 import 'package:cotacao_direta/enums/currency_enum.dart';
 import 'package:cotacao_direta/util/currency_colors.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cor de destaque de cada moeda. As quatro que a tela inicial trazia fixas
 /// ficam com exatamente a cor que já tinham; as demais recebem uma cor da

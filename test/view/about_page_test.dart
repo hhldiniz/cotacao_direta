@@ -1,17 +1,14 @@
 import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/util/third_party_credits.dart';
 import 'package:cotacao_direta/view/pages/main_menu_items/about_page.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
 Widget _aboutApp({Locale locale = const Locale("pt")}) => MaterialApp(
       locale: locale,
       localizationsDelegates: [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
         MyAppLocalizationsDelegate()
       ],
       supportedLocales: AppLocales.supported,
@@ -75,6 +72,7 @@ void main() {
         "flutter_local_notifications",
         "http",
         "intl",
+        "material_ui",
         "package_info_plus",
         "path",
         "sprintf",

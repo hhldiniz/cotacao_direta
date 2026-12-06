@@ -4,8 +4,7 @@ import 'package:cotacao_direta/providers/selected_currency_details_bloc_provider
 import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/view/pages/selected_currency_details.dart';
 import 'package:cotacao_direta/view/widgets/charts.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
 
@@ -24,9 +23,7 @@ Currency _quote(int daysAgo, double value) => Currency(
 Widget _detailsApp(SelectedCurrencyDetailsBloc bloc) => MaterialApp(
       locale: const Locale("pt"),
       localizationsDelegates: [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
         MyAppLocalizationsDelegate()
       ],
       supportedLocales: const [Locale("pt"), Locale("en")],

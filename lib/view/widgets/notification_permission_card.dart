@@ -2,7 +2,7 @@ import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/util/notification_service.dart';
 import 'package:cotacao_direta/util/responsive.dart';
 import 'package:cotacao_direta/view/widgets/bento_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Aviso, na tela de alertas, de que as notificações ainda não vão aparecer —
 /// e o que fazer a respeito.

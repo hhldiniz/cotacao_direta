@@ -6,7 +6,7 @@ import 'package:cotacao_direta/util/pwa_install_service.dart';
 import 'package:cotacao_direta/util/responsive.dart';
 import 'package:cotacao_direta/view/widgets/animated_list_entry.dart';
 import 'package:cotacao_direta/view/widgets/bento_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Opção de instalar o app no aparelho, mostrada nas configurações.
 ///

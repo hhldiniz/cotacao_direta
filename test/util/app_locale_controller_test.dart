@@ -1,7 +1,7 @@
 import 'package:cotacao_direta/model/configuration.dart';
 import 'package:cotacao_direta/repository/configuration_repository.dart';
 import 'package:cotacao_direta/util/app_locale_controller.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fakes.dart';

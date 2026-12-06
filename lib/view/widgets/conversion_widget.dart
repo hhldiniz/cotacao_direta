@@ -9,7 +9,7 @@ import 'package:cotacao_direta/util/quote_format.dart';
 import 'package:cotacao_direta/util/responsive.dart';
 import 'package:cotacao_direta/view/widgets/charts.dart';
 import 'package:cotacao_direta/view/widgets/currency_picker_sheet.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
 import 'package:sprintf/sprintf.dart';

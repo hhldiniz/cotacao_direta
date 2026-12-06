@@ -1,5 +1,5 @@
 import 'package:cotacao_direta/blocs/currency_history_menu_bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cria o [CurrencyHistoryMenuBloc] e o mantém vivo enquanto esta parte da árvore existir. Um
 /// InheritedWidget sozinho não dá conta disso: ele é recriado a cada rebuild e

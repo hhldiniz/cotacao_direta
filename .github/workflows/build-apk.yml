@@ -8,7 +8,7 @@ on:
 
 env:
   # Deve acompanhar o FLUTTER_VERSION do ci.yml.
-  FLUTTER_VERSION: 3.44.8
+  FLUTTER_VERSION: 3.50.2
 
 jobs:
   build-apk:

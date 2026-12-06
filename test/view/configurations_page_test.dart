@@ -5,8 +5,7 @@ import 'package:cotacao_direta/util/app_locale_controller.dart';
 import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/view/pages/main_menu_items/configurations_page.dart';
 import 'package:cotacao_direta/view/widgets/bento_card.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fakes.dart';
@@ -16,9 +15,7 @@ import '../helpers/fakes.dart';
 Widget _configurationsApp(ConfigurationsPageBloc bloc) => MaterialApp(
     locale: const Locale("pt"),
     localizationsDelegates: [
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
       MyAppLocalizationsDelegate()
     ],
     supportedLocales: const [Locale("pt"), Locale("en")],
