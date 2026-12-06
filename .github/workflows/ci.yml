@@ -14,7 +14,7 @@ env:
   # Versão fixa de propósito, para que a resolução de dependências não mude
   # sozinha. Deve acompanhar o `environment` do pubspec.yaml. Para atualizar,
   # rode a análise e os testes na versão nova antes de trocar aqui.
-  FLUTTER_VERSION: 3.44.8
+  FLUTTER_VERSION: 3.50.2
 
 jobs:
   test:

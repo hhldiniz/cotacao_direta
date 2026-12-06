@@ -29,7 +29,7 @@ kill: cotacao_direta
 env_vars:
   # Versão do SDK que o build.sh baixa. Deve acompanhar o FLUTTER_VERSION de
   # .github/workflows/ci.yml.
-  FLUTTER_VERSION: "3.44.8"
+  FLUTTER_VERSION: "3.50.2"
 
 # Ferramentas que rodam na arquitetura da máquina de build.
 dependencies_host:

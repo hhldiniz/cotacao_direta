@@ -15,7 +15,7 @@ import 'package:cotacao_direta/view/pages/selected_currency_details.dart';
 import 'package:cotacao_direta/view/widgets/animated_list_entry.dart';
 import 'package:cotacao_direta/view/widgets/bento_card.dart';
 import 'package:flag/flag.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Uma linha da listagem: o título de uma seção, uma moeda fiduciária ou uma
 /// criptomoeda. As três convivem na mesma lista para que a rolagem e a

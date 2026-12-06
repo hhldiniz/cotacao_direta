@@ -1,6 +1,6 @@
 import 'package:cotacao_direta/util/responsive.dart';
 import 'package:cotacao_direta/view/widgets/bento_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// O cartão que fecha a grade da tela inicial: um sinal de mais que abre a
 /// escolha das moedas mostradas.

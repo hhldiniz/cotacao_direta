@@ -3,8 +3,8 @@ description: Um aplicativo simples que mostra a cotação das principais moedas 
 version: 1.0.0+1
 
 environment:
-  sdk: ">=3.12.0 <4.0.0"
-  flutter: ">=3.44.0"
+  sdk: ">=3.14.0 <4.0.0"
+  flutter: ">=3.50.0"
 
 dependencies:
   flutter:
@@ -15,8 +15,11 @@ dependencies:
   # flutter 1.22 not supported by this lib
   #  flutter_stetho: ^0.6.0-dev.1
   cupertino_icons: ^1.0.6
-  flutter_localizations:
-    sdk: flutter
+  # Os widgets Material saíram do SDK (package:flutter/material.dart está
+  # obsoleto desde a 3.47) e vivem neste pacote, que traz também as
+  # localizações do Material, do Cupertino e dos widgets
+  # (GlobalMaterialLocalizations.delegates).
+  material_ui: ^1.12.0
   sqflite: ^2.4.1
   path: ^1.9.0
   # sqflite não tem implementação para desktop; no Linux o databaseFactory é

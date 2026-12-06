@@ -3,7 +3,7 @@ import 'package:cotacao_direta/providers/exchange_value_bloc_provider.dart';
 import 'package:cotacao_direta/util/currency_name.dart';
 import 'package:cotacao_direta/util/responsive.dart';
 import 'package:cotacao_direta/view/widgets/exchange_rate_value.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cotação de uma moeda qualquer, com o bloc que a busca.
 ///

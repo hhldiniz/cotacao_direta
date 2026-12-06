@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// As telas do app foram desenhadas com tamanhos fixos (padding, fontes,
 /// ícones) pensados para celular. Em telas grandes (tablet/desktop) esses

@@ -1,6 +1,6 @@
 import 'package:cotacao_direta/util/color_utils.dart';
 import 'package:cotacao_direta/util/responsive.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Cartão "bento" de cotação, usado na grade da tela inicial.
 ///

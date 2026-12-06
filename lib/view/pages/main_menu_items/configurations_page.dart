@@ -8,7 +8,7 @@ import 'package:cotacao_direta/util/string_utils.dart';
 import 'package:cotacao_direta/view/widgets/animated_list_entry.dart';
 import 'package:cotacao_direta/view/widgets/bento_card.dart';
 import 'package:cotacao_direta/view/widgets/pwa_install_card.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:cotacao_direta/view/widgets/widget_state_helpers/override_currency_state_helper.dart';
 

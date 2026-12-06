@@ -1,6 +1,6 @@
 import 'package:cotacao_direta/model/financial_analysis.dart';
 import 'package:cotacao_direta/util/localizations.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:sprintf/sprintf.dart';
 
 /// Bridge between the insight engine, which is pure Dart, and the screen.

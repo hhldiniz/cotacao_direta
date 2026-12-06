@@ -6,7 +6,7 @@ import 'package:cotacao_direta/blocs/base_bloc.dart';
 import 'package:cotacao_direta/model/asset_series.dart';
 import 'package:cotacao_direta/model/financial_analysis.dart';
 import 'package:cotacao_direta/repository/currency_repository.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 
 /// Why the analysis could not be done, so the screen can pick the message.

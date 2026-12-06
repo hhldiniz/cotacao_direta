@@ -6,8 +6,7 @@ import 'package:cotacao_direta/providers/conversion_page_bloc_provider.dart';
 import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/view/pages/conversion_page.dart';
 import 'package:cotacao_direta/view/widgets/charts.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../helpers/fakes.dart';
@@ -31,9 +30,7 @@ class _FakeExchangeValueBloc extends ExchangeValueBloc {
 Widget _conversionApp(ConversionPageBloc bloc) => MaterialApp(
       locale: const Locale("pt"),
       localizationsDelegates: [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+        ...GlobalMaterialLocalizations.delegates,
         MyAppLocalizationsDelegate()
       ],
       supportedLocales: const [Locale("pt"), Locale("en")],

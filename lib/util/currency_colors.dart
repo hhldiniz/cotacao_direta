@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Paleta vibrante do app: mais saturada que o Material padrão para atrair um
 /// público mais jovem, mas ainda construída em cima de `ColorScheme.fromSeed`

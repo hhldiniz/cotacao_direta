@@ -12,7 +12,7 @@ import 'package:cotacao_direta/util/responsive.dart';
 import 'package:cotacao_direta/view/widgets/ai_insight_text.dart';
 import 'package:cotacao_direta/view/widgets/asset_picker_sheet.dart';
 import 'package:cotacao_direta/view/widgets/forecast_chart.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:intl/intl.dart';
 import 'package:sprintf/sprintf.dart';
 

@@ -9,8 +9,7 @@ import 'package:cotacao_direta/repository/country_names_repository.dart';
 import 'package:cotacao_direta/repository/currency_repository.dart';
 import 'package:cotacao_direta/util/localizations.dart';
 import 'package:cotacao_direta/view/pages/main_menu_items/currency_history_menu.dart';
-import 'package:flutter/material.dart';
-import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
@@ -25,9 +24,7 @@ Widget _menuApp(CurrencyHistoryMenuBloc bloc,
     MaterialApp(
     locale: locale,
     localizationsDelegates: [
-      GlobalMaterialLocalizations.delegate,
-      GlobalWidgetsLocalizations.delegate,
-      GlobalCupertinoLocalizations.delegate,
+      ...GlobalMaterialLocalizations.delegates,
       MyAppLocalizationsDelegate()
     ],
     supportedLocales: const [Locale("pt"), Locale("en")],

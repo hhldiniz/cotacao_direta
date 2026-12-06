@@ -1,5 +1,5 @@
 import 'package:cotacao_direta/blocs/ai_insights_bloc.dart';
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Creates the [AiInsightsBloc] and keeps it alive for as long as this part of
 /// the tree exists. An InheritedWidget alone cannot do that: it is rebuilt on
