@@ -20,8 +20,10 @@ import '../helpers/fakes.dart';
 // Na aplicação a lista fica dentro do Scaffold da home; o ListTile precisa
 // desse Material acima dele. Os títulos de seção vêm das localizações, que na
 // aplicação são registradas no MaterialApp raiz.
-Widget _menuApp(CurrencyHistoryMenuBloc bloc) => MaterialApp(
-    locale: const Locale("pt"),
+Widget _menuApp(CurrencyHistoryMenuBloc bloc,
+        {Locale locale = const Locale("pt")}) =>
+    MaterialApp(
+    locale: locale,
     localizationsDelegates: [
       GlobalMaterialLocalizations.delegate,
       GlobalWidgetsLocalizations.delegate,
@@ -58,9 +60,10 @@ void main() {
   }
 
   Future<CurrencyHistoryMenuBloc> pumpMenu(WidgetTester tester,
-      {Configuration? configuration}) async {
+      {Configuration? configuration,
+      Locale locale = const Locale("pt")}) async {
     var bloc = buildBloc(configuration: configuration);
-    await tester.pumpWidget(_menuApp(bloc));
+    await tester.pumpWidget(_menuApp(bloc, locale: locale));
     return bloc;
   }
 
@@ -74,8 +77,13 @@ void main() {
   /// terminar. Com o salto, cada passo monta as linhas de uma vez e o pump
   /// seguinte vence os atrasos.
   Future<void> scrollTo(WidgetTester tester, Finder finder) async {
-    var position =
-        tester.state<ScrollableState>(find.byType(Scrollable).first).position;
+    // O campo de busca também tem um Scrollable, e vem antes da lista.
+    var position = tester
+        .state<ScrollableState>(find
+            .descendant(
+                of: find.byType(ListView), matching: find.byType(Scrollable))
+            .first)
+        .position;
     for (var steps = 0;
         finder.evaluate().isEmpty && position.pixels < position.maxScrollExtent;
         steps++) {
@@ -214,6 +222,94 @@ void main() {
       expect(bloc.getCountryNameController("USD"), stream);
       expect(find.text("Brazil"), findsWidgets,
           reason: "o nome guardado precisa reaparecer sem nova consulta");
+    });
+  });
+
+  group('CurrencyHistory busca', () {
+    Future<void> search(WidgetTester tester, String query) async {
+      await tester.enterText(find.byType(TextField), query);
+      await tester.pumpAndSettle();
+    }
+
+    testWidgets('filtra pelo código da moeda, sem diferenciar maiúsculas',
+        (WidgetTester tester) async {
+      await pumpMenu(tester);
+      await tester.pumpAndSettle();
+
+      await search(tester, "usd");
+
+      expect(find.text("USD"), findsOneWidget);
+      expect(find.text("USDT"), findsOneWidget,
+          reason: "o código da criptomoeda também contém a busca");
+      expect(find.text("AUD"), findsNothing);
+      expect(find.text("Moedas"), findsOneWidget);
+      expect(find.text("Criptomoedas"), findsOneWidget);
+    });
+
+    testWidgets('filtra pelo nome da moeda no idioma do app, sem acentos',
+        (WidgetTester tester) async {
+      await pumpMenu(tester);
+      await tester.pumpAndSettle();
+
+      await search(tester, "franco suico");
+
+      expect(find.text("CHF"), findsOneWidget,
+          reason: "\"Franco Suíço\" é o nome em português");
+      expect(find.text("Criptomoedas"), findsNothing,
+          reason: "uma seção sem resultados some, título incluído");
+    });
+
+    testWidgets('em inglês, busca pelo nome em inglês',
+        (WidgetTester tester) async {
+      await pumpMenu(tester, locale: const Locale("en"));
+      await tester.pumpAndSettle();
+
+      await search(tester, "swiss franc");
+      expect(find.text("CHF"), findsOneWidget);
+
+      await search(tester, "franco suico");
+      expect(find.text("CHF"), findsNothing,
+          reason: "o nome em português não vale com o app em inglês");
+      expect(find.text("No currency found"), findsOneWidget);
+    });
+
+    testWidgets('filtra criptomoeda pelo nome',
+        (WidgetTester tester) async {
+      await pumpMenu(tester);
+      await tester.pumpAndSettle();
+
+      await search(tester, "bitcoin");
+
+      expect(find.text("BTC"), findsOneWidget);
+      expect(find.text("Moedas"), findsNothing);
+      expect(find.text("Criptomoedas"), findsOneWidget);
+    });
+
+    testWidgets('a contrapartida continua fora mesmo quando buscada',
+        (WidgetTester tester) async {
+      await pumpMenu(tester);
+      await tester.pumpAndSettle();
+
+      // Em minúsculas: find.text também acharia "BRL" no próprio campo.
+      await search(tester, "brl");
+
+      expect(find.text("BRL"), findsNothing);
+      expect(find.text("Nenhuma moeda encontrada"), findsOneWidget);
+    });
+
+    testWidgets('limpar a busca devolve a lista inteira',
+        (WidgetTester tester) async {
+      await pumpMenu(tester);
+      await tester.pumpAndSettle();
+      await search(tester, "bitcoin");
+      expect(find.text("AUD"), findsNothing);
+
+      await tester.tap(find.byIcon(Icons.close));
+      await tester.pumpAndSettle();
+
+      expect(find.text("AUD"), findsOneWidget);
+      expect(find.text("Moedas"), findsOneWidget);
+      expect(find.byIcon(Icons.close), findsNothing);
     });
   });
 }

@@ -16,6 +16,24 @@ void main() {
     });
   });
 
+  group('matchesSearchQuery', () {
+    test('casa com qualquer um dos campos, sem caixa nem acento', () {
+      expect(matchesSearchQuery("chf", ["CHF", "Franco Suíço"]), isTrue);
+      expect(matchesSearchQuery("SUÍÇO", ["CHF", "Franco Suíço"]), isTrue);
+      expect(matchesSearchQuery("suico", ["CHF", "Franco Suíço"]), isTrue);
+      expect(matchesSearchQuery("dolar", ["CHF", "Franco Suíço"]), isFalse);
+    });
+
+    test('busca vazia ou só de espaços casa com tudo', () {
+      expect(matchesSearchQuery("", ["USD"]), isTrue);
+      expect(matchesSearchQuery("   ", ["USD"]), isTrue);
+    });
+
+    test('ignora espaços nas pontas da busca', () {
+      expect(matchesSearchQuery("  usd ", ["USD"]), isTrue);
+    });
+  });
+
   group('EnumValueAsString', () {
     test('é um singleton', () {
       expect(identical(EnumValueAsString(), EnumValueAsString()), isTrue);

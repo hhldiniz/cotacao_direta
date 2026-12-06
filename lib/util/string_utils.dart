@@ -20,6 +20,16 @@ String withoutAccents(String value) {
   return buffer.toString();
 }
 
+/// Se algum de [fields] contém o que o usuário digitou em [query], sem
+/// diferenciar maiúsculas nem acentos. Uma busca vazia (ou só de espaços)
+/// casa com tudo, para a lista inteira aparecer antes de o usuário digitar.
+bool matchesSearchQuery(String query, Iterable<String> fields) {
+  final normalizedQuery = withoutAccents(query.trim());
+  if (normalizedQuery.isEmpty) return true;
+  return fields
+      .any((field) => withoutAccents(field).contains(normalizedQuery));
+}
+
 class EnumValueAsString {
   static EnumValueAsString? _instance;
 
